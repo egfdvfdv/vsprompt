@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Engineering Studio</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <meta name="description" content="Un éditeur web inspiré de VS Code, optimisé pour Markdown et XML. Pas d’extensions, pas de debug, pas de terminal." />
+</head>
+<body>
+  <div id="app" class="vscode-like">
+    <!-- Activity Bar (icons only) -->
+    <aside class="activity-bar" aria-label="Barre d'activité">
+      <button class="activity-item active" data-view="explorer" title="Explorateur">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4v16h16V8h-8l-2-4z"/></svg>
+      </button>
+      <button class="activity-item" data-view="library" title="Bibliothèque de prompts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V4a2 2 0 0 0-2-2z"/></svg>
+      </button>
+      <button class="activity-item" data-view="settings" title="Paramètres">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.34 7.34 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 12.92 1h-3.84a.5.5 0 0 0-.49.41L8.23 4a7.34 7.34 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L1.7 7.52a.5.5 0 0 0 .12.64L3.85 9.74a7.07 7.07 0 0 0-.05.94c0 .32.02.63.05.94L1.82 14.2a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54a.5.5 0 0 0 .49.41h3.84a.5.5 0 0 0 .49-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM11 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+      </button>
+    </aside>
+
+    <!-- Side Bar -->
+    <aside class="side-bar">
+      <header class="panel-header">
+        <span class="title">Explorateur</span>
+        <div class="panel-actions">
+          <button id="btn-open-file" title="Ouvrir un fichier (.md, .xml)">Ouvrir fichier</button>
+          <button id="btn-open-folder" title="Ouvrir un dossier">Ouvrir dossier</button>
+          <input type="file" id="file-input" accept=".md,.markdown,.xml" hidden />
+        </div>
+      </header>
+      <nav id="explorer" class="panel-body"></nav>
+
+      <section id="library" class="panel-body hidden">
+        <div class="library-empty">Aucune entrée. Ajoutez vos modèles de prompts Markdown ici.</div>
+      </section>
+
+      <section id="settings" class="panel-body hidden">
+        <div class="settings-group">
+          <label>
+            Thème
+            <select id="theme-select">
+              <option value="vscode-dark" selected>Obscur</option>
+              <option value="vscode-light">Clair</option>
+            </select>
+          </label>
+        </div>
+        <div class="settings-group">
+          <label>
+            Police (px)
+            <input type="number" id="font-size" min="10" max="24" value="14" />
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main -->
+    <main class="editor-area">
+      <header class="tabs" id="tabs"></header>
+      <section class="editor-container">
+        <div id="editor" class="editor"></div>
+        <textarea id="editor-fallback" class="editor hidden" spellcheck="false"></textarea>
+        <div id="preview" class="preview hidden" aria-label="Aperçu Markdown"></div>
+      </section>
+      <section id="problems" class="problems" aria-label="Diagnostics"></section>
+    </main>
+  </div>
+
+  <!-- Status Bar -->
+  <footer class="status-bar" aria-label="Barre d'état">
+    <div class="status-left">
+      <span id="status-file">Aucun fichier</span>
+      <span id="status-language">—</span>
+    </div>
+    <div class="status-right">
+      <button id="btn-toggle-preview" title="Basculer l'aperçu Markdown (Ctrl+K V)">Aperçu</button>
+      <button id="btn-save" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+      <button id="btn-save-as" title="Enregistrer sous…">Enregistrer sous…</button>
+    </div>
+  </footer>
+
+  <!-- Command Palette -->
+  <div id="command-palette" class="command-palette hidden" role="dialog" aria-modal="true" aria-label="Palette de commandes">
+    <input id="command-input" type="text" placeholder="> Tapez une commande" aria-label="Saisir une commande" />
+    <ul id="command-list" role="listbox"></ul>
+  </div>
+
+  <script>
+    window.__CONFIG__ = {
+      appName: 'Prompt Engineering Studio',
+      allowedExtensions: ['.md', '.markdown', '.xml'],
+      // Chargement optionnel de Monaco. Si indisponible, l'app passe en textarea.
+      monacoCdnBase: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min',
+      markedCdn: 'https://cdn.jsdelivr.net/npm/marked/marked.min.js'
+    };
+  </script>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
