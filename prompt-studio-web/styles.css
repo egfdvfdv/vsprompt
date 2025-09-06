@@ -1,0 +1,69 @@
+/* Minimal VS Code-like UI for the web (no debug, no terminal, no extensions) */
+:root{
+  --bg: #1e1e1e;
+  --bg-elev: #252526;
+  --fg: #d4d4d4;
+  --muted: #9da3af;
+  --accent: #007acc;
+  --accent-2: #3794ff;
+  --border: #2d2d2d;
+  --danger: #ef4444;
+}
+:root.light{
+  --bg: #f5f5f5;
+  --bg-elev: #ffffff;
+  --fg: #1f2937;
+  --muted: #6b7280;
+  --accent: #0066b8;
+  --accent-2: #0a84ff;
+  --border: #e5e7eb;
+}
+*{ box-sizing: border-box }
+html,body,#app{ height:100% }
+body{
+  margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  color:var(--fg); background:var(--bg);
+}
+.vscode-shell{ display:grid; grid-template-columns: 48px 280px 1fr; grid-template-rows: 1fr auto; height:100vh }
+.activity-bar{ grid-row:1 / span 2; grid-column:1; background:var(--bg-elev); border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:8px 0; gap:6px }
+.activity-item{ width:36px; height:36px; border-radius:6px; border:0; background:transparent; color:var(--fg); cursor:pointer }
+.activity-item.active, .activity-item:hover{ background: rgba(55, 148, 255, .15); color:#fff }
+.activity-bar .spacer{ flex:1 }
+.side-bar{ grid-column:2; grid-row:1; border-right:1px solid var(--border); background:var(--bg-elev); display:flex; flex-direction:column }
+.side-header{ display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1px solid var(--border); font-weight:600 }
+.side-actions{ display:flex; gap:6px }
+.side-actions button, .import-btn{ background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:4px 8px; cursor:pointer; font-size:12px }
+.import-btn{ display:inline-flex; align-items:center; gap:6px; position:relative; overflow:hidden }
+.import-btn input{ position:absolute; inset:0; opacity:0; cursor:pointer }
+.file-tree{ list-style:none; margin:0; padding:6px; overflow:auto; flex:1 }
+.file-tree li{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:4px; cursor:pointer }
+.file-tree li:hover, .file-tree li.active{ background: rgba(55, 148, 255, .1) }
+.file-tree .name{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.file-tree .meta{ color:var(--muted); font-size:11px }
+.explorer-hint{ color:var(--muted); font-size:12px; padding:8px 10px; border-top:1px dashed var(--border) }
+
+.main{ grid-column:3; grid-row:1; display:flex; flex-direction:column; min-width:0 }
+.tabbar{ display:flex; gap:4px; background:var(--bg-elev); border-bottom:1px solid var(--border); padding:6px }
+.tab{ display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; background:var(--bg); border:1px solid var(--border); cursor:pointer; max-width:240px; min-width:0 }
+.tab.active{ outline:1px solid var(--accent-2) }
+.tab .title{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tab .close{ margin-left:auto; background:transparent; border:0; color:var(--muted); cursor:pointer }
+
+.editor-area{ display:flex; flex-direction:column; min-height:0 }
+.editor-toolbar{ display:flex; gap:8px; align-items:center; padding:8px; border-bottom:1px solid var(--border); background:var(--bg-elev) }
+.editor-toolbar button, .theme-switch{ background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px }
+.toolbar-spacer{ flex:1 }
+.split{ display:grid; grid-template-columns: 1fr 1fr; min-height:0; flex:1 }
+.editor-pane, .preview-pane{ min-height:0; overflow:auto }
+#editor{ width:100%; height:100%; border:0; outline:0; resize:none; background:var(--bg); color:var(--fg); padding:12px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size:14px; line-height:1.6 }
+.preview-pane{ border-left:1px solid var(--border); padding:12px }
+.hidden{ display:none }
+
+.status-bar{ grid-column:1 / span 3; grid-row:2; background:var(--bg-elev); border-top:1px solid var(--border); height:26px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:12px; color:var(--muted) }
+
+/* small screens: stack preview below editor */
+@media (max-width: 900px){
+  .vscode-shell{ grid-template-columns: 48px 0 1fr }
+  .side-bar{ display:none }
+  .split{ grid-template-columns: 1fr }
+}

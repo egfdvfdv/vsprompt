@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Engineering Studio</title>
+  <meta name="description" content="A lightweight, web-only editor inspired by VS Code UI, focused on Markdown and XML for prompt engineering." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23008cff' d='M5 3h9a3 3 0 0 1 3 3v2h2a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-2H4a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="vscode-shell">
+    <!-- Activity Bar (left) -->
+    <nav class="activity-bar" aria-label="Barre d'activités">
+      <button class="activity-item active" title="Explorateur" data-action="toggle-explorer" aria-pressed="true">
+        <span class="icon">📁</span>
+      </button>
+      <div class="spacer"></div>
+      <button class="activity-item" title="Paramètres" data-action="open-settings">
+        <span class="icon">⚙️</span>
+      </button>
+    </nav>
+
+    <!-- Side Bar (Explorer) -->
+    <aside class="side-bar" id="explorer" aria-label="Explorateur de fichiers">
+      <header class="side-header">
+        <span>Explorateur</span>
+        <div class="side-actions">
+          <button id="new-md" title="Nouveau Markdown (.md)">.md</button>
+          <button id="new-xml" title="Nouveau XML (.xml)">.xml</button>
+          <label class="import-btn" title="Importer fichiers (.md, .xml)">
+            Importer
+            <input id="file-input" type="file" accept=".md,.markdown,.xml" multiple />
+          </label>
+        </div>
+      </header>
+      <ul id="file-tree" class="file-tree" role="tree" aria-label="Fichiers"></ul>
+      <div class="explorer-hint">
+        Seuls les fichiers Markdown (.md) et XML (.xml) sont autorisés. Aucune extension, terminal, debug, SCM, port, backup/sync, ou mises à jour.
+      </div>
+    </aside>
+
+    <!-- Main (Tabs + Editor) -->
+    <main class="main">
+      <div id="tabbar" class="tabbar" role="tablist" aria-label="Onglets ouverts"></div>
+      <section class="editor-area">
+        <div class="editor-toolbar">
+          <button id="save-file" title="Enregistrer (Ctrl/Cmd+S)">Enregistrer</button>
+          <button id="download-file" title="Télécharger sous...">Télécharger</button>
+          <button id="toggle-preview" title="Basculer aperçu Markdown (Ctrl/Cmd+Shift+V)">Aperçu</button>
+          <div class="toolbar-spacer"></div>
+          <label class="theme-switch" title="Thème sombre/clair">
+            <input type="checkbox" id="theme-toggle" />
+            <span>Thème sombre</span>
+          </label>
+        </div>
+        <div class="split">
+          <div class="editor-pane" id="editor-pane">
+            <textarea id="editor" spellcheck="false" aria-label="Editeur"></textarea>
+          </div>
+          <div class="preview-pane hidden" id="preview-pane" aria-label="Aperçu Markdown"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar (bottom) -->
+    <footer class="status-bar" aria-label="Barre d'état">
+      <div id="status-left" class="status-left">Prêt</div>
+      <div id="status-right" class="status-right">UTF-8  |  LF  |  Markdown / XML uniquement</div>
+    </footer>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
